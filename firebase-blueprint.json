@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Cloud-synced Metro Dash player profile, wallet, unlocks, and settings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Player display name" },
+        "coins": { "type": "integer", "description": "Current coin balance" },
+        "highScore": { "type": "integer", "description": "Highest single-run score" },
+        "totalRuns": { "type": "integer", "description": "Total completed runs" },
+        "totalDistanceMeters": { "type": "integer", "description": "Cumulative distance run in meters" },
+        "multiplierLevel": { "type": "integer", "description": "Permanent score multiplier (1..15)" },
+        "selectedCharacterId": { "type": "string", "enum": ["raka", "sinta", "bima", "kira"] },
+        "selectedBoardId": { "type": "string", "enum": ["classic", "kilat", "naga", "pelangi"] },
+        "ownedCharacters": { "type": "array", "description": "Owned character IDs" },
+        "ownedBoards": { "type": "array", "description": "Owned hoverboard IDs" },
+        "hoverboardCount": { "type": "integer", "description": "Consumable hoverboard charges" },
+        "magnetLevel": { "type": "integer", "description": "Magnet upgrade level (1..5)" },
+        "jetpackLevel": { "type": "integer", "description": "Jetpack upgrade level (1..5)" },
+        "sneakersLevel": { "type": "integer", "description": "Super sneakers upgrade level (1..5)" },
+        "doubleScoreLevel": { "type": "integer", "description": "Double score upgrade level (1..5)" },
+        "soundEnabled": { "type": "boolean", "description": "Audio FX enabled" },
+        "hapticsEnabled": { "type": "boolean", "description": "Haptic feedback enabled" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId", "displayName", "coins", "highScore", "totalRuns",
+        "totalDistanceMeters", "multiplierLevel", "selectedCharacterId",
+        "selectedBoardId", "ownedCharacters", "ownedBoards", "hoverboardCount",
+        "magnetLevel", "jetpackLevel", "sneakersLevel", "doubleScoreLevel",
+        "soundEnabled", "hapticsEnabled", "createdAt", "updatedAt"
+      ]
+    },
+    "UserMission": {
+      "title": "UserMission",
+      "description": "Cloud-synced mission progress for a player",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string", "enum": ["COLLECT_COINS", "RUN_DISTANCE", "USE_HOVERBOARD", "COLLECT_POWERUPS", "SCORE_SINGLE_RUN"] },
+        "targetValue": { "type": "integer" },
+        "currentProgress": { "type": "integer" },
+        "rewardCoins": { "type": "integer" },
+        "claimed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "title", "description", "type", "targetValue",
+        "currentProgress", "rewardCoins", "claimed", "createdAt", "updatedAt"
+      ]
+    },
+    "RunHistoryEntry": {
+      "title": "RunHistoryEntry",
+      "description": "Completed run record for a player",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "score": { "type": "integer" },
+        "coinsEarned": { "type": "integer" },
+        "distanceMeters": { "type": "integer" },
+        "characterId": { "type": "string", "enum": ["raka", "sinta", "bima", "kira"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "score", "coinsEarned", "distanceMeters", "characterId", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public online leaderboard entry per player (no PII)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "playerName": { "type": "string" },
+        "bestScore": { "type": "integer" },
+        "bestDistanceMeters": { "type": "integer" },
+        "characterId": { "type": "string", "enum": ["raka", "sinta", "bima", "kira"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "playerName", "bestScore", "bestDistanceMeters", "characterId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Private player profile and progression"
+    },
+    "/users/{userId}/missions/{missionId}": {
+      "schema": { "$ref": "#/entities/UserMission" },
+      "description": "Player mission progress subcollection"
+    },
+    "/users/{userId}/runs/{runId}": {
+      "schema": { "$ref": "#/entities/RunHistoryEntry" },
+      "description": "Player run history subcollection"
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Global online leaderboard rankings"
+    }
+  }
+}

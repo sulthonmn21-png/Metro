@@ -1,0 +1,6 @@
+{
+  "name": "Metro Dash",
+  "description": "Game endless runner bergaya Subway Surfers melintasi rel kereta kota dengan rintangan, koin, power-up, hoverboard, karakter, dan misi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
